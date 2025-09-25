@@ -88,7 +88,7 @@ func PersistentVolumeClaimSpecSchema() *schema.Schema {
 	return &schema.Schema{
 		Type:        schema.TypeList,
 		Description: "PVC is a pointer to the PVC Spec we want to use.",
-		Required:    true,
+		Optional:    true,
 		MaxItems:    1,
 		Elem: &schema.Resource{
 			Schema: fields,
@@ -137,7 +137,7 @@ func flattenResourceRequirements(in v1.ResourceRequirements) []interface{} {
 func ExpandPersistentVolumeClaimSpec(l []interface{}) (*v1.PersistentVolumeClaimSpec, error) {
 	obj := &v1.PersistentVolumeClaimSpec{}
 	if len(l) == 0 || l[0] == nil {
-		return obj, nil
+		return nil, nil
 	}
 	in := l[0].(map[string]interface{})
 	resourceRequirements, err := expandResourceRequirements(in["resources"].([]interface{}))

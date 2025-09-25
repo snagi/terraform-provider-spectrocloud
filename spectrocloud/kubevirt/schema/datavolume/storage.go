@@ -145,7 +145,7 @@ func flattenPersistentVolumeAccessModes(in []v1.PersistentVolumeAccessMode) *sch
 func ExpandDataVolumeStorage(l []interface{}) (*cdiv1.StorageSpec, error) {
 	obj := &cdiv1.StorageSpec{}
 	if len(l) == 0 || l[0] == nil {
-		return obj, nil
+		return nil, nil
 	}
 	in := l[0].(map[string]interface{})
 	resourceRequirements, err := expandResourceRequirements(in["resources"].([]interface{}))

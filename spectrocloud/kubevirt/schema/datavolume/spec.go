@@ -10,8 +10,9 @@ import (
 
 func dataVolumeSpecFields() map[string]*schema.Schema {
 	return map[string]*schema.Schema{
-		"source": dataVolumeSourceSchema(),
-		"pvc":    k8s.PersistentVolumeClaimSpecSchema(),
+		"source":  dataVolumeSourceSchema(),
+		"pvc":     k8s.PersistentVolumeClaimSpecSchema(),
+		"storage": DataVolumeStorageSchema(),
 		"content_type": {
 			Type:        schema.TypeString,
 			Description: "ContentType options: \"kubevirt\", \"archive\".",
@@ -55,6 +56,12 @@ func ExpandDataVolumeSpec(dataVolumeSpec []interface{}) (cdiv1.DataVolumeSpec, e
 	}
 	result.PVC = p
 
+	s, err := ExpandDataVolumeStorage(in["storage"].([]interface{}))
+	if err != nil {
+		return result, err
+	}
+	result.Storage = s
+
 	if v, ok := in["content_type"].(string); ok {
 		result.ContentType = cdiv1.DataVolumeContentType(v)
 	}
@@ -67,6 +74,7 @@ func FlattenDataVolumeSpec(spec cdiv1.DataVolumeSpec) []interface{} {
 		att := map[string]interface{}{
 			"source":       flattenDataVolumeSource(spec.Source),
 			"pvc":          k8s.FlattenPersistentVolumeClaimSpec(*spec.PVC),
+			"storage":      FlattenDataVolumeStorage(*spec.Storage),
 			"content_type": string(spec.ContentType),
 		}
 		return []interface{}{att}

@@ -59,49 +59,45 @@ func preferenceMatcherSchema() *schema.Schema {
 }
 
 func expandPreferenceMatcher(preferences []interface{}) (*kubevirtapiv1.PreferenceMatcher, error) {
-	result := make([]kubevirtapiv1.PreferenceMatcher, len(preferences))
+	result := &kubevirtapiv1.PreferenceMatcher{}
 
 	if len(preferences) == 0 || preferences[0] == nil {
-		return nil, nil
+		return result, nil
 	}
 
-	for i, preference := range preferences {
-		in := preference.(map[string]interface{})
+	in := preferences[0].(map[string]interface{})
 
-		if v, ok := in["name"].(string); ok {
-			result[i].Name = v
-		}
-		if v, ok := in["kind"].(string); ok {
-			result[i].Kind = v
-		}
-		if v, ok := in["revision_name"].(string); ok {
-			result[i].RevisionName = v
-		}
-		if v, ok := in["infer_from_volume"].(string); ok {
-			result[i].InferFromVolume = v
-		}
-		if v, ok := in["infer_from_volume_failure_policy"].(string); ok {
-			policy := kubevirtapiv1.InferFromVolumeFailurePolicy(v)
-			result[i].InferFromVolumeFailurePolicy = &policy
-		}
+	if v, ok := in["name"].(string); ok {
+		result.Name = v
+	}
+	if v, ok := in["kind"].(string); ok {
+		result.Kind = v
+	}
+	if v, ok := in["revision_name"].(string); ok {
+		result.RevisionName = v
+	}
+	if v, ok := in["infer_from_volume"].(string); ok {
+		result.InferFromVolume = v
+	}
+	if v, ok := in["infer_from_volume_failure_policy"].(string); ok {
+		policy := kubevirtapiv1.InferFromVolumeFailurePolicy(v)
+		result.InferFromVolumeFailurePolicy = &policy
 	}
 
-	return &result[0], nil
+	return result, nil
 }
 
 func flattenPreferenceMatcher(in *kubevirtapiv1.PreferenceMatcher) []interface{} {
-	if in == nil {
-		return []interface{}{}
+	if in != nil {
+		att := make(map[string]interface{})
+		att["name"] = in.Name
+		att["kind"] = in.Kind
+		att["revision_name"] = in.RevisionName
+		att["infer_from_volume"] = in.InferFromVolume
+		if in.InferFromVolumeFailurePolicy != nil {
+			att["infer_from_volume_failure_policy"] = string(*in.InferFromVolumeFailurePolicy)
+		}
+		return []interface{}{att}
 	}
-
-	c := make(map[string]interface{})
-	c["name"] = in.Name
-	c["kind"] = in.Kind
-	c["revision_name"] = in.RevisionName
-	c["infer_from_volume"] = in.InferFromVolume
-	if in.InferFromVolumeFailurePolicy != nil {
-		c["infer_from_volume_failure_policy"] = string(*in.InferFromVolumeFailurePolicy)
-	}
-
-	return []interface{}{c}
+	return []interface{}{}
 }
