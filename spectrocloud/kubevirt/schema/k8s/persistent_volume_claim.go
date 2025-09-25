@@ -57,7 +57,7 @@ func persistentVolumeClaimSpecFields() map[string]*schema.Schema {
 			ForceNew:    true,
 			MaxItems:    1,
 			Elem: &schema.Resource{
-				Schema: labelSelectorFields(false),
+				Schema: LabelSelectorFields(false),
 			},
 		},
 		"volume_name": {
@@ -107,7 +107,7 @@ func FlattenPersistentVolumeClaimSpec(in v1.PersistentVolumeClaimSpec) []interfa
 		Requests: in.Resources.Requests,
 	})
 	if in.Selector != nil {
-		att["selector"] = flattenLabelSelector(in.Selector)
+		att["selector"] = FlattenLabelSelector(in.Selector)
 	}
 	if in.VolumeName != "" {
 		att["volume_name"] = in.VolumeName
@@ -150,7 +150,7 @@ func ExpandPersistentVolumeClaimSpec(l []interface{}) (*v1.PersistentVolumeClaim
 		Requests: resourceRequirements.Requests,
 	}
 	if v, ok := in["selector"].([]interface{}); ok && len(v) > 0 {
-		obj.Selector = expandLabelSelector(v)
+		obj.Selector = ExpandLabelSelector(v)
 	}
 	if v, ok := in["volume_name"].(string); ok {
 		obj.VolumeName = v

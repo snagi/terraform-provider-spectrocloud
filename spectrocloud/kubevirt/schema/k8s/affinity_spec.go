@@ -184,7 +184,7 @@ func podAffinityTermFields() map[string]*schema.Schema {
 			Description: "A label query over a set of resources, in this case pods.",
 			Optional:    true,
 			Elem: &schema.Resource{
-				Schema: labelSelectorFields(true),
+				Schema: LabelSelectorFields(true),
 			},
 		},
 		"namespaces": {
@@ -315,7 +315,7 @@ func flattenPodAffinityTerms(in []v1.PodAffinityTerm) []interface{} {
 		m["namespaces"] = utils.NewStringSet(schema.HashString, n.Namespaces)
 		m["topology_key"] = n.TopologyKey
 		if n.LabelSelector != nil {
-			m["label_selector"] = flattenLabelSelector(n.LabelSelector)
+			m["label_selector"] = FlattenLabelSelector(n.LabelSelector)
 		}
 		att[i] = m
 	}
@@ -466,7 +466,7 @@ func expandPodAffinityTerms(t []interface{}) []v1.PodAffinityTerm {
 	for i, n := range t {
 		in := n.(map[string]interface{})
 		if v, ok := in["label_selector"].([]interface{}); ok && len(v) > 0 {
-			obj[i].LabelSelector = expandLabelSelector(v)
+			obj[i].LabelSelector = ExpandLabelSelector(v)
 		}
 		if v, ok := in["namespaces"].(*schema.Set); ok {
 			obj[i].Namespaces = utils.SliceOfString(v.List())

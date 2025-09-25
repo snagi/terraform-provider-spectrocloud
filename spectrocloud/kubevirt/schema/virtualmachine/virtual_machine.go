@@ -100,6 +100,7 @@ func VirtualMachineFields() map[string]*schema.Schema {
 			ValidateFunc: validation.StringInSlice([]string{"", "start", "stop", "restart", "pause", "resume", "migrate"}, false),
 			Description:  "The action to be performed on the virtual machine. Valid values are: `start`, `stop`, `restart`, `pause`, `resume`, `migrate`. Default value is `start`.",
 		},
+		"preference":            preferenceMatcherSchema(),
 		"data_volume_templates": dataVolumeTemplatesSchema(),
 		"run_strategy": {
 			Type:         schema.TypeString,

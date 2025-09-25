@@ -23,6 +23,14 @@ func ExpandVirtualMachineSpec(d *schema.ResourceData) (kubevirtapiv1.VirtualMach
 		return result, err
 	}
 
+	if v, ok := d.GetOk("preference"); ok {
+		preference, err := expandPreferenceMatcher(v.([]interface{}))
+		if err != nil {
+			return result, err
+		}
+		result.Preference = preference
+	}
+
 	if v, ok := d.GetOk("data_volume_templates"); ok {
 		dataVolumeTemplates, err := expandDataVolumeTemplates(v.([]interface{}))
 		if err != nil {
@@ -44,6 +52,11 @@ func FlattenVirtualMachineSpec(in kubevirtapiv1.VirtualMachineSpec, resourceData
 		att["template"] = virtualmachineinstance.FlattenVirtualMachineInstanceTemplateSpec(*in.Template, resourceData)
 	} else {
 		att["template"] = []interface{}{} // Set to empty value
+	}
+	if in.Preference != nil {
+		att["preference"] = flattenPreferenceMatcher(in.Preference)
+	} else {
+		att["preference"] = []interface{}{} // Set to empty value
 	}
 	if in.DataVolumeTemplates != nil {
 		att["data_volume_templates"] = flattenDataVolumeTemplates(in.DataVolumeTemplates, resourceData)

@@ -7,7 +7,7 @@ import (
 	"github.com/spectrocloud/terraform-provider-spectrocloud/spectrocloud/kubevirt/utils"
 )
 
-func labelSelectorFields(updatable bool) map[string]*schema.Schema {
+func LabelSelectorFields(updatable bool) map[string]*schema.Schema {
 	return map[string]*schema.Schema{
 		"match_expressions": {
 			Type:        schema.TypeList,
@@ -49,8 +49,7 @@ func labelSelectorFields(updatable bool) map[string]*schema.Schema {
 }
 
 // Flatteners
-
-func flattenLabelSelector(in *metav1.LabelSelector) []interface{} {
+func FlattenLabelSelector(in *metav1.LabelSelector) []interface{} {
 	att := make(map[string]interface{})
 	if len(in.MatchLabels) > 0 {
 		att["match_labels"] = utils.FlattenStringMap(in.MatchLabels)
@@ -75,7 +74,7 @@ func flattenLabelSelectorRequirement(in []metav1.LabelSelectorRequirement) []int
 
 // Expanders
 
-func expandLabelSelector(l []interface{}) *metav1.LabelSelector {
+func ExpandLabelSelector(l []interface{}) *metav1.LabelSelector {
 	if len(l) == 0 || l[0] == nil {
 		return &metav1.LabelSelector{}
 	}
