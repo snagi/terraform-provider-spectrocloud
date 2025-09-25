@@ -532,6 +532,7 @@ resource "spectrocloud_virtual_machine" "tf-test-vm-all-option-template-spec" {
 - `network` (Block List) List of networks that can be attached to a vm's virtual interface. (see [below for nested schema](#nestedblock--network))
 - `node_selector` (Map of String) NodeSelector is a selector which must be true for the vmi to fit on a node. Selector which must match a node's labels for the vmi to be scheduled on that node.
 - `pod_dns_config` (Block List, Max: 1) Specifies the DNS parameters of a pod. Parameters specified here will be merged to the generated DNS configuration based on DNSPolicy. Optional: Defaults to empty (see [below for nested schema](#nestedblock--pod_dns_config))
+- `preference` (Block List) Preference allows specifying the vmi preference. (see [below for nested schema](#nestedblock--preference))
 - `priority_class_name` (String) If specified, indicates the pod's priority. If not specified, the pod priority will be default or zero if there is no default.
 - `readiness_probe` (Block List, Max: 1) Specification of the desired behavior of the VirtualMachineInstance on the host. (see [below for nested schema](#nestedblock--readiness_probe))
 - `run_on_launch` (Boolean) If set to `true`, the virtual machine will be started when the cluster is launched. Default value is `true`.
@@ -825,14 +826,12 @@ Read-Only:
 <a id="nestedblock--data_volume_templates--spec"></a>
 ### Nested Schema for `data_volume_templates.spec`
 
-Required:
-
-- `pvc` (Block List, Min: 1, Max: 1) PVC is a pointer to the PVC Spec we want to use. (see [below for nested schema](#nestedblock--data_volume_templates--spec--pvc))
-
 Optional:
 
 - `content_type` (String) ContentType options: "kubevirt", "archive".
+- `pvc` (Block List, Max: 1) PVC is a pointer to the PVC Spec we want to use. (see [below for nested schema](#nestedblock--data_volume_templates--spec--pvc))
 - `source` (Block List, Max: 1) Source is the src of the data for the requested DataVolume. (see [below for nested schema](#nestedblock--data_volume_templates--spec--source))
+- `storage` (Block List, Max: 1) Storage is a pointer to the Storage Spec we want to use. (see [below for nested schema](#nestedblock--data_volume_templates--spec--storage))
 
 <a id="nestedblock--data_volume_templates--spec--pvc"></a>
 ### Nested Schema for `data_volume_templates.spec.pvc`
@@ -917,6 +916,50 @@ Optional:
 Optional:
 
 - `image_url` (String) The registry URL of the image to download.
+
+
+
+<a id="nestedblock--data_volume_templates--spec--storage"></a>
+### Nested Schema for `data_volume_templates.spec.storage`
+
+Required:
+
+- `access_modes` (Set of String) A set of the desired access modes the volume should have. More info: http://kubernetes.io/docs/user-guide/persistent-volumes#access-modes-1
+- `resources` (Block List, Min: 1, Max: 1) A list of the minimum resources the volume should have. More info: http://kubernetes.io/docs/user-guide/persistent-volumes#resources (see [below for nested schema](#nestedblock--data_volume_templates--spec--storage--resources))
+
+Optional:
+
+- `selector` (Block List, Max: 1) A label query over volumes to consider for binding. (see [below for nested schema](#nestedblock--data_volume_templates--spec--storage--selector))
+- `storage_class_name` (String) Name of the storage class requested by the claim
+- `volume_mode` (String) volumeMode defines what type of volume is required by the claim. Value of Filesystem is implied when not included in claim spec.
+- `volume_name` (String) The binding reference to the PersistentVolume backing this claim.
+
+<a id="nestedblock--data_volume_templates--spec--storage--resources"></a>
+### Nested Schema for `data_volume_templates.spec.storage.resources`
+
+Optional:
+
+- `limits` (Map of String) Map describing the maximum amount of compute resources allowed. More info: http://kubernetes.io/docs/user-guide/compute-resources/
+- `requests` (Map of String) Map describing the minimum amount of compute resources required. If this is omitted for a container, it defaults to `limits` if that is explicitly specified, otherwise to an implementation-defined value. More info: http://kubernetes.io/docs/user-guide/compute-resources/
+
+
+<a id="nestedblock--data_volume_templates--spec--storage--selector"></a>
+### Nested Schema for `data_volume_templates.spec.storage.selector`
+
+Optional:
+
+- `match_expressions` (Block List) A list of label selector requirements. The requirements are ANDed. (see [below for nested schema](#nestedblock--data_volume_templates--spec--storage--selector--match_expressions))
+- `match_labels` (Map of String) A map of {key,value} pairs. A single {key,value} in the matchLabels map is equivalent to an element of `match_expressions`, whose key field is "key", the operator is "In", and the values array contains only "value". The requirements are ANDed.
+
+<a id="nestedblock--data_volume_templates--spec--storage--selector--match_expressions"></a>
+### Nested Schema for `data_volume_templates.spec.storage.selector.match_expressions`
+
+Optional:
+
+- `key` (String) The label key that the selector applies to.
+- `operator` (String) A key's relationship to a set of values. Valid operators ard `In`, `NotIn`, `Exists` and `DoesNotExist`.
+- `values` (Set of String) An array of string values. If the operator is `In` or `NotIn`, the values array must be non-empty. If the operator is `Exists` or `DoesNotExist`, the values array must be empty. This array is replaced during a strategic merge patch.
+
 
 
 
@@ -1043,6 +1086,18 @@ Optional:
 
 - `value` (String) Value of the option. Optional: Defaults to empty.
 
+
+
+<a id="nestedblock--preference"></a>
+### Nested Schema for `preference`
+
+Optional:
+
+- `infer_from_volume` (String) InferFromVolume lists the name of a volume that should be used to infer or discover the preference to be used through known annotations on the underlying resource.
+- `infer_from_volume_failure_policy` (String) InferFromVolumeFailurePolicy controls what should happen on failure when preference the instancetype.
+- `kind` (String) Name is the name of the VirtualMachinePreference or VirtualMachineClusterPreference.
+- `name` (String) Kind specifies which preference resource is referenced.
+- `revision_name` (String) RevisionName specifies a ControllerRevision containing a specific copy of the VirtualMachinePreference or VirtualMachineClusterPreference to be used.
 
 
 <a id="nestedblock--readiness_probe"></a>
